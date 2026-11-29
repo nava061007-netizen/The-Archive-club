@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CharacterIntroClip } from './components/CharacterIntroClip';
+import { CoverScreen } from './components/CoverScreen';
 import { GameHud } from './components/GameHud';
 import { LibraryPrepModal } from './components/LibraryPrepModal';
 import { MissionBriefing } from './components/MissionBriefing';
@@ -79,6 +81,10 @@ export default function App() {
     new URLSearchParams(window.location.search).get('autostart') === '1';
 
   const [gameState, setGameState] = useState<GameState>(autostart ? 'playing' : 'title');
+  const [entryPhase, setEntryPhase] = useState<'cover' | 'intro' | 'hub'>(
+    autostart ? 'hub' : 'cover'
+  );
+  const [introSpotlightStudent, setIntroSpotlightStudent] = useState<StudentId>('history');
   const [selectedStageId, setSelectedStageId] = useState<number>(1);
   const [clubFunds, setClubFunds] = useState<number>(initialSave.current.clubFunds);
   const [highestUnlockedStage, setHighestUnlockedStage] = useState<number>(
@@ -131,19 +137,34 @@ export default function App() {
     document.body.dataset.state = mapped;
   }, [gameState]);
 
-  // Dynamic Stealth Ambience Bed & Adaptive Music Score
+  // Dynamic Stealth Ambience Bed & Adaptive Character/Screen Music Score
   useEffect(() => {
     soundEngine.setAmbience(gameState === 'playing' && !muted, hud.heat);
     if (muted) {
-      soundEngine.setMusicMode('off', 0);
+      soundEngine.setMusicMode('off', 0, hud.activeStudent, hud.roverActive);
     } else if (gameState === 'playing') {
-      soundEngine.setMusicMode('stealth', hud.heat);
+      soundEngine.setMusicMode('stealth', hud.heat, hud.activeStudent, hud.roverActive);
     } else if (gameState === 'title') {
-      soundEngine.setMusicMode(briefingOpen ? 'briefing' : 'menu', 0);
+      if (briefingOpen) {
+        soundEngine.setMusicMode('briefing', 0, hud.activeStudent, false);
+      } else if (entryPhase === 'intro') {
+        soundEngine.setMusicMode('intro', 0, introSpotlightStudent, false);
+      } else {
+        soundEngine.setMusicMode('menu', 0, hud.activeStudent, false);
+      }
     } else {
-      soundEngine.setMusicMode('off', 0);
+      soundEngine.setMusicMode('off', 0, hud.activeStudent, false);
     }
-  }, [briefingOpen, gameState, muted, hud.heat]);
+  }, [
+    briefingOpen,
+    entryPhase,
+    gameState,
+    introSpotlightStudent,
+    muted,
+    hud.heat,
+    hud.activeStudent,
+    hud.roverActive,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -202,12 +223,30 @@ export default function App() {
     });
   }, []);
 
+  const handleEnterIntroFromCover = useCallback(() => {
+    soundEngine.playCoverEnter();
+    setIntroSpotlightStudent('history');
+    setEntryPhase('intro');
+    if (!muted) {
+      soundEngine.setMusicMode('intro', 0, 'history', false);
+    }
+  }, [muted]);
+
+  const handleSkipCoverToHub = useCallback(() => {
+    soundEngine.playCoverEnter();
+    setEntryPhase('hub');
+    if (!muted) {
+      soundEngine.setMusicMode('menu', 0, 'history', false);
+    }
+  }, [muted]);
+
   const handleSelectStudent = useCallback((id: StudentId) => {
     const world = worldRef.current;
     if (world.gameState !== 'playing') return;
     world.rover.active = false;
     world.activeStudent = id;
-    soundEngine.playSwitchStudent();
+    soundEngine.playSwitchStudent(id);
+    soundEngine.setMusicMode('stealth', world.heat, id, false);
     setHud(buildHudSnapshot(world));
   }, []);
 
@@ -215,7 +254,7 @@ export default function App() {
     const world = worldRef.current;
     if (world.gameState !== 'playing') return;
     world.followMode = !world.followMode;
-    soundEngine.playSwitchStudent();
+    soundEngine.playSwitchStudent(world.activeStudent);
     setHud(buildHudSnapshot(world));
   }, []);
 
@@ -280,6 +319,16 @@ export default function App() {
         if (code === 'KeyM') {
           e.preventDefault();
           handleToggleMute();
+          return;
+        }
+        if (entryPhase === 'cover') {
+          if (code === 'Enter' || code === 'Space') {
+            e.preventDefault();
+            handleEnterIntroFromCover();
+          }
+          return;
+        }
+        if (entryPhase === 'intro') {
           return;
         }
         if (code === 'Escape' && (briefingOpen || prepOpen)) {
@@ -380,7 +429,15 @@ export default function App() {
       window.removeEventListener('blur', clearInputs);
       document.removeEventListener('visibilitychange', clearInputs);
     };
-  }, [briefingOpen, handleToggleMute, prepOpen, selectedStageId, startStage]);
+  }, [
+    briefingOpen,
+    entryPhase,
+    handleEnterIntroFromCover,
+    handleToggleMute,
+    prepOpen,
+    selectedStageId,
+    startStage,
+  ]);
 
   // Isolated 60fps simulation & Canvas2D loop
   useEffect(() => {
@@ -450,10 +507,22 @@ export default function App() {
               soundEngine.playFootstep(Boolean(ev.sprinting));
               break;
             case 'switch':
-              soundEngine.playSwitchStudent();
+              soundEngine.playSwitchStudent(world.activeStudent);
+              soundEngine.setMusicMode(
+                'stealth',
+                world.heat,
+                world.activeStudent,
+                world.rover.active
+              );
               break;
             case 'rover':
               soundEngine.playRoverToggle(Boolean(ev.deploying));
+              soundEngine.setMusicMode(
+                'stealth',
+                world.heat,
+                world.activeStudent,
+                world.rover.active
+              );
               break;
             case 'tool':
               soundEngine.playToolClick();
@@ -537,8 +606,29 @@ export default function App() {
         />
       </div>
 
-      {/* Title Screen */}
-      {gameState === 'title' && (
+      {/* Click-to-Start Cover Landing Page */}
+      {gameState === 'title' && entryPhase === 'cover' && (
+        <CoverScreen
+          muted={muted}
+          onStartIntro={handleEnterIntroFromCover}
+          onSkipToHub={handleSkipCoverToHub}
+          onToggleMute={handleToggleMute}
+        />
+      )}
+
+      {/* 4-Character Intro Clip with Skipping & Studio Audio Cover */}
+      {gameState === 'title' && entryPhase === 'intro' && (
+        <CharacterIntroClip
+          muted={muted}
+          onSpotlightChange={setIntroSpotlightStudent}
+          onComplete={() => setEntryPhase('hub')}
+          onSkip={() => setEntryPhase('hub')}
+          onToggleMute={handleToggleMute}
+        />
+      )}
+
+      {/* Title Screen / Expedition Hub */}
+      {gameState === 'title' && entryPhase === 'hub' && (
         <TitleScreen
           selectedStageId={selectedStageId}
           highestUnlockedStage={highestUnlockedStage}
@@ -557,12 +647,17 @@ export default function App() {
             soundEngine.playUiClick();
             setPrepOpen(true);
           }}
+          onReplayIntro={() => {
+            soundEngine.playUiClick();
+            setIntroSpotlightStudent('history');
+            setEntryPhase('intro');
+          }}
           onToggleMute={handleToggleMute}
         />
       )}
 
       {/* Pre-Mission Narrative Briefing */}
-      {gameState === 'title' && briefingOpen && !prepOpen && (
+      {gameState === 'title' && entryPhase === 'hub' && briefingOpen && !prepOpen && (
         <MissionBriefing
           stageId={selectedStageId}
           clubFunds={clubFunds}
@@ -637,6 +732,7 @@ export default function App() {
             commitVictoryOutcome(endSummary, selectedLegacy);
           }
           setEndSummary(null);
+          setEntryPhase('hub');
           setGameState('title');
         }}
       />

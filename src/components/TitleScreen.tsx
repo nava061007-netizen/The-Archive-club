@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Film, Volume2, VolumeX } from 'lucide-react';
 import { STAGES } from '../game/stages';
 import { ArchiveClubLogo } from './SvgIcons';
 
@@ -11,6 +11,7 @@ interface TitleScreenProps {
   onSelectStage: (stageId: number) => void;
   onStart: () => void;
   onOpenPrep: () => void;
+  onReplayIntro?: () => void;
   onToggleMute: () => void;
 }
 
@@ -22,6 +23,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onSelectStage,
   onStart,
   onOpenPrep,
+  onReplayIntro,
   onToggleMute,
 }) => {
   const selectedStage = STAGES.find((s) => s.id === selectedStageId) ?? STAGES[0];
@@ -123,6 +125,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               >
                 Library & Gear Prep
               </button>
+
+              {onReplayIntro && (
+                <button
+                  type="button"
+                  onClick={onReplayIntro}
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg bg-[#141a22] hover:bg-[#1e2733] border border-[#2a3644] text-[#cbd5e1] font-medium text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#f5c469]"
+                >
+                  <Film className="w-4 h-4 text-[#d4a259]" />
+                  <span>Crew Intro</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -7,6 +7,25 @@ export interface StageVoiceScript {
   beatSplits: [number, number, number, number];
 }
 
+export interface IntroVoiceScript {
+  speakerLabel: string;
+  voiceStyle: string;
+  ttsScript: string;
+  plainScript: string;
+  beatSplits: [number, number, number, number, number];
+}
+
+export const INTRO_VOICE_SCRIPT: IntroVoiceScript = {
+  speakerLabel: 'Arthur · Crew Audio Cover',
+  voiceStyle:
+    'Warm, charismatic young male storyteller welcoming friends to a midnight campus adventure; cinematic yet intimate and relaxed, crisp diction, gentle smile in voice, unhurried natural transitions',
+  ttsScript:
+    "When the campus curfew bell fades at midnight, four students slip beneath the cobblestones to save the university's forgotten treasures. <breath> First, Arthur Pendelton—our resident historian. With his cipher lens and press credentials, he reads old Latin clues and talks suspicious guards back down. <breath> Next is Marcus Vance from civil engineering. Give him a stud-finder, a shoring jack, and a steady wrench, and he'll open hollow brick walls, pick padlocks, and shut off scalding steam mains. <breath> Moving ahead through the shadows is Leo Sato, our urban scout. Light on his feet, Leo threads narrow vents, loops sweeping cameras, and lures patrols away with wind-up decoys. <breath> And anchoring every recovery is Maya Patel in pre-med and robotics—piloting her tracked Mini-Rover beneath locked floor grates and steadying fragile relics all the way back to daylight. <breath> Four specialists, one crew. Welcome to The Archive Club.",
+  plainScript:
+    "When the campus curfew bell fades at midnight, four students slip beneath the cobblestones to save the university's forgotten treasures. First, Arthur Pendelton—our resident historian. With his cipher lens and press credentials, he reads old Latin clues and talks suspicious guards back down. Next is Marcus Vance from civil engineering. Give him a stud-finder, a shoring jack, and a steady wrench, and he'll open hollow brick walls, pick padlocks, and shut off scalding steam mains. Moving ahead through the shadows is Leo Sato, our urban scout. Light on his feet, Leo threads narrow vents, loops sweeping cameras, and lures patrols away with wind-up decoys. And anchoring every recovery is Maya Patel in pre-med and robotics—piloting her tracked Mini-Rover beneath locked floor grates and steadying fragile relics all the way back to daylight. Four specialists, one crew. Welcome to The Archive Club.",
+  beatSplits: [0, 0.16, 0.37, 0.58, 0.79],
+};
+
 export const MISSION_VOICE_SCRIPTS: Record<number, StageVoiceScript> = {
   1: {
     stageId: 1,

@@ -1,131 +1,234 @@
 import { getMusicProfile, MusicMode } from './briefing';
+import { StudentId } from './types';
 
-// Musical frequencies (Hz) for D Dorian / D Minor mystery & stealth themes
+// Musical frequencies (Hz) across F Major, D Minor, G Dorian, E Minor, and C Dorian
 const NOTE = {
+  C2: 65.41,
   D2: 73.42,
+  Eb2: 77.78,
+  E2: 82.41,
   F2: 87.31,
+  Fs2: 92.5,
   G2: 98.0,
   Ab2: 103.83,
   A2: 110.0,
   Bb2: 116.54,
+  B2: 123.47,
   C3: 130.81,
+  Cs3: 138.59,
   D3: 146.83,
+  Eb3: 155.56,
   E3: 164.81,
   F3: 174.61,
+  Fs3: 185.0,
   G3: 196.0,
+  Ab3: 207.65,
   A3: 220.0,
   Bb3: 233.08,
+  B3: 246.94,
   C4: 261.63,
+  Cs4: 277.18,
   D4: 293.66,
+  Eb4: 311.13,
   E4: 329.63,
   F4: 349.23,
+  Fs4: 369.99,
   G4: 392.0,
+  Ab4: 415.3,
   A4: 440.0,
   Bb4: 466.16,
+  B4: 493.88,
   C5: 523.25,
   D5: 587.33,
+  Eb5: 622.25,
   E5: 659.25,
+  F5: 698.46,
+  G5: 783.99,
+  A5: 880.0,
 };
 
-const MENU_CHORDS: number[][] = [
+// 1. HOME & COVER ("Midnight Lantern Waltz" - 64-step F Major / D Minor warm chamber strings, celesta & felt waltz)
+const HOME_CHORDS: number[][] = [
+  [NOTE.F3, NOTE.A3, NOTE.C4, NOTE.G4], // Fmaj9
   [NOTE.D3, NOTE.F3, NOTE.A3, NOTE.E4], // Dm9
-  [NOTE.Bb2, NOTE.D3, NOTE.F3, NOTE.A3], // Bbmaj7
-  [NOTE.G2, NOTE.Bb2, NOTE.D3, NOTE.F3], // Gm7
-  [NOTE.A2, NOTE.D3, NOTE.E3, NOTE.G3], // A7sus4
-  [NOTE.F3, NOTE.A3, NOTE.C4, NOTE.E4], // Fmaj7
-  [NOTE.G2, NOTE.Bb2, NOTE.D3, NOTE.A3], // Gm9
   [NOTE.Bb2, NOTE.D3, NOTE.F3, NOTE.C4], // Bbmaj9
-  [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.D4], // A7sus4/11
+  [NOTE.C3, NOTE.G3, NOTE.Bb3, NOTE.E4], // C9sus4
+  [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.C4], // Am7
+  [NOTE.D3, NOTE.A3, NOTE.C4, NOTE.F4], // Dm7
+  [NOTE.G2, NOTE.D3, NOTE.F3, NOTE.Bb3], // Gm7
+  [NOTE.C3, NOTE.E3, NOTE.G3, NOTE.D4], // Cadd9
 ];
 
-const MENU_BASS: Array<number | null> = [
-  NOTE.D2, null, null, NOTE.A2,
-  NOTE.D2, null, NOTE.F2, null,
-  NOTE.Bb2, null, null, NOTE.F2,
-  NOTE.G2, null, NOTE.A2, null,
-  NOTE.F2, null, null, NOTE.C3,
-  NOTE.G2, null, NOTE.Bb2, null,
-  NOTE.Bb2, null, NOTE.F2, null,
-  NOTE.A2, null, NOTE.E3 * 0.5, null,
+const HOME_BASS: Array<number | null> = [
+  NOTE.F2, null, NOTE.C3, null, null, NOTE.A2,
+  NOTE.D2, null, NOTE.A2, null, null, NOTE.F2,
+  NOTE.Bb2, null, NOTE.F2, null, null, NOTE.G2,
+  NOTE.C2, null, NOTE.G2, null, NOTE.E2, null,
+  NOTE.A2, null, NOTE.E3 * 0.5, null, null, NOTE.G2,
+  NOTE.C2, null,
+  NOTE.F2, null, NOTE.C3, null, NOTE.A2, null,
+  NOTE.D2, null, NOTE.A2, null, NOTE.F2, null,
+  NOTE.G2, null, NOTE.D3, null, NOTE.Bb2, null,
+  NOTE.C2, null, NOTE.G2, null, NOTE.E2, null,
+  NOTE.D2, null, NOTE.A2, null, NOTE.C3, null,
+  NOTE.C2, null,
 ];
 
-const MENU_MELODY: Array<number | null> = [
-  NOTE.A4, null, NOTE.F4, NOTE.D4,
-  NOTE.E4, null, NOTE.A4, null,
-  NOTE.D5, null, NOTE.C5, NOTE.A4,
-  NOTE.G4, null, NOTE.E4, null,
-  NOTE.C5, null, NOTE.A4, NOTE.F4,
-  NOTE.G4, null, NOTE.D4, null,
-  NOTE.F4, null, NOTE.G4, NOTE.A4,
-  NOTE.E4, null, NOTE.D4, null,
+const HOME_CELESTA: Array<number | null> = [
+  NOTE.C5, null, NOTE.A4, NOTE.F4, NOTE.G4, NOTE.A4,
+  NOTE.E4, null, NOTE.D4, NOTE.F4, NOTE.A4, NOTE.C5,
+  NOTE.D5, null, NOTE.C5, NOTE.Bb4, NOTE.A4, NOTE.G4,
+  NOTE.E4, null, NOTE.G4, NOTE.C5, null, NOTE.A4,
+  NOTE.G4, NOTE.E4, NOTE.C4, NOTE.E4, NOTE.G4, NOTE.A4,
+  NOTE.F4, null,
+  NOTE.F5, null, NOTE.E5, NOTE.C5, NOTE.D5, NOTE.A4,
+  NOTE.F4, null, NOTE.A4, NOTE.C5, NOTE.D5, NOTE.E5,
+  NOTE.D5, null, NOTE.Bb4, NOTE.G4, NOTE.A4, NOTE.Bb4,
+  NOTE.G4, null, NOTE.E4, NOTE.G4, NOTE.C5, NOTE.D5,
+  NOTE.E5, null, NOTE.D5, NOTE.C5, NOTE.A4, NOTE.G4,
+  NOTE.F4, null,
 ];
 
-const STEALTH_BASS_CALM: Array<number | null> = [
-  NOTE.D2, null, null, NOTE.D2,
-  NOTE.F2, null, NOTE.G2, null,
-  NOTE.A2, null, null, NOTE.G2,
-  NOTE.F2, null, NOTE.E3 * 0.5, null,
-  NOTE.D2, null, NOTE.A2, null,
-  NOTE.C3, null, NOTE.Bb2, null,
-  NOTE.G2, null, NOTE.A2, null,
-  NOTE.D2, null, null, NOTE.A2,
+const HOME_FELT_ARPS: Array<number | null> = [
+  null, NOTE.A3, NOTE.C4, null, NOTE.F4, null,
+  null, NOTE.F3, NOTE.A3, null, NOTE.E4, null,
+  null, NOTE.D3, NOTE.F3, null, NOTE.C4, null,
+  null, NOTE.G3, NOTE.Bb3, null, NOTE.E4, null,
+  null, NOTE.E3, NOTE.G3, null, NOTE.C4, null,
+  null, NOTE.C3,
+  null, NOTE.A3, NOTE.C4, null, NOTE.G4, null,
+  null, NOTE.A3, NOTE.D4, null, NOTE.F4, null,
+  null, NOTE.D3, NOTE.Bb3, null, NOTE.F4, null,
+  null, NOTE.G3, NOTE.C4, null, NOTE.E4, null,
+  null, NOTE.A3, NOTE.D4, null, NOTE.E4, null,
+  null, NOTE.G3,
 ];
 
-const STEALTH_BASS_TENSE: Array<number | null> = [
-  NOTE.D2, NOTE.D3, NOTE.D2, null,
-  NOTE.F2, null, NOTE.Ab2, NOTE.G2,
-  NOTE.D2, NOTE.D3, NOTE.Bb2, null,
-  NOTE.A2, null, NOTE.Ab2, NOTE.G2,
-  NOTE.D2, NOTE.D3, NOTE.F2, null,
-  NOTE.G2, null, NOTE.Ab2, NOTE.A2,
-  NOTE.Bb2, null, NOTE.A2, null,
-  NOTE.Ab2, NOTE.G2, NOTE.F2, NOTE.E3 * 0.5,
+// 1B. CHARACTER INTRO OVERTURE ("Archive Crew Overture" - sweeping 64-step nocturnal showcase)
+const INTRO_CHORDS: number[][] = [
+  [NOTE.D3, NOTE.A3, NOTE.C4, NOTE.F4], // Dm9
+  [NOTE.Bb2, NOTE.F3, NOTE.A3, NOTE.D4], // Bbmaj7
+  [NOTE.G2, NOTE.D3, NOTE.F3, NOTE.Bb3], // Gm7
+  [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.Cs4], // A7sus->A7
+  [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4], // Fmaj7
+  [NOTE.C3, NOTE.G3, NOTE.Bb3, NOTE.E4], // C9sus
+  [NOTE.D3, NOTE.A3, NOTE.E4, NOTE.F4], // Dm(add9)
+  [NOTE.A2, NOTE.E3, NOTE.A3, NOTE.D4], // A7sus4
 ];
 
-const STEALTH_KEYS: Array<number[] | null> = [
-  [NOTE.D4, NOTE.F4, NOTE.A4, NOTE.E5 * 0.5],
-  null,
-  null,
-  [NOTE.D4, NOTE.E4, NOTE.A4],
-  null,
-  null,
-  [NOTE.C4, NOTE.F4, NOTE.A4],
-  null,
-  [NOTE.D4, NOTE.G4, NOTE.Bb4],
-  null,
-  null,
-  [NOTE.C4, NOTE.E4, NOTE.A4],
-  null,
-  null,
-  [NOTE.Bb3, NOTE.D4, NOTE.G4],
-  null,
-  [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
-  null,
-  null,
-  null,
-  [NOTE.G3, NOTE.Bb3, NOTE.D4, NOTE.A4],
-  null,
-  null,
-  [NOTE.G3, NOTE.C4, NOTE.E4],
-  [NOTE.Bb3, NOTE.D4, NOTE.F4],
-  null,
-  null,
-  [NOTE.A3, NOTE.D4, NOTE.G4],
-  null,
-  null,
-  [NOTE.A3, NOTE.E4, NOTE.G4],
-  null,
+const INTRO_MELODY: Array<number | null> = [
+  NOTE.A4, null, NOTE.F4, null, NOTE.D5, null, NOTE.C5, null,
+  NOTE.Bb4, null, NOTE.A4, NOTE.F4, NOTE.G4, null, NOTE.A4, null,
+  NOTE.Bb4, null, NOTE.D5, null, NOTE.C5, null, NOTE.Bb4, null,
+  NOTE.A4, null, NOTE.G4, NOTE.E4, NOTE.Cs4, null, NOTE.E4, null,
+  NOTE.F4, null, NOTE.A4, null, NOTE.C5, null, NOTE.E5, null,
+  NOTE.D5, null, NOTE.C5, NOTE.Bb4, NOTE.G4, null, NOTE.C5, null,
+  NOTE.A4, null, NOTE.D5, null, NOTE.F5, null, NOTE.E5, null,
+  NOTE.D5, null, NOTE.C5, NOTE.A4, NOTE.A4, null, null, null,
 ];
 
-const STEALTH_MOTIF: Array<number | null> = [
-  null, null, NOTE.A4, null,
-  null, NOTE.C5, null, NOTE.A4,
-  null, null, NOTE.F4, null,
-  NOTE.G4, null, NOTE.E4, null,
-  null, null, NOTE.D5, null,
-  null, NOTE.C5, NOTE.A4, null,
-  NOTE.G4, null, NOTE.F4, null,
-  NOTE.E4, null, null, null,
+// 2. BRIEFING ("Dossier Tape Underscore" - gentle D Dorian felt piano under voice)
+const BRIEFING_CHORDS: number[][] = [
+  [NOTE.D3, NOTE.F3, NOTE.A3, NOTE.E4],
+  [NOTE.Bb2, NOTE.D3, NOTE.F3, NOTE.A3],
+  [NOTE.G2, NOTE.Bb2, NOTE.D3, NOTE.F3],
+  [NOTE.A2, NOTE.D3, NOTE.E3, NOTE.G3],
+];
+
+const BRIEFING_BASS: Array<number | null> = [
+  NOTE.D2, null, null, null, NOTE.A2, null, null, null,
+  NOTE.Bb2, null, null, null, NOTE.F2, null, null, null,
+  NOTE.G2, null, null, null, NOTE.D2, null, null, null,
+  NOTE.A2, null, null, null, NOTE.E3 * 0.5, null, null, null,
+];
+
+const BRIEFING_MELODY: Array<number | null> = [
+  NOTE.A4, null, null, NOTE.F4, null, null, NOTE.D4, null,
+  null, NOTE.E4, null, NOTE.A4, null, null, null, null,
+  NOTE.G4, null, null, NOTE.F4, null, NOTE.D4, null, null,
+  NOTE.E4, null, null, null, NOTE.A3, null, null, null,
+];
+
+// 3. ARTHUR [1] History & Classics ("Parchment Harpsichord" - D Minor scholarly chamber baroque)
+const ARTHUR_HARPSICHORD: Array<number | null> = [
+  NOTE.D4, NOTE.F4, NOTE.A4, NOTE.D5, NOTE.Cs4, NOTE.E4, NOTE.A4, NOTE.E5,
+  NOTE.D4, NOTE.F4, NOTE.Bb4, NOTE.D5, NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5,
+  NOTE.Bb3, NOTE.D4, NOTE.G4, NOTE.Bb4, NOTE.A3, NOTE.D4, NOTE.F4, NOTE.A4,
+  NOTE.G3, NOTE.Bb3, NOTE.E4, NOTE.G4, NOTE.A3, NOTE.Cs4, NOTE.E4, NOTE.A4,
+];
+
+const ARTHUR_BASS: Array<number | null> = [
+  NOTE.D2, null, null, null, NOTE.A2, null, null, null,
+  NOTE.Bb2, null, null, null, NOTE.C3, null, null, null,
+  NOTE.G2, null, null, null, NOTE.D2, null, null, null,
+  NOTE.E2, null, null, null, NOTE.A2, null, NOTE.Cs3 * 0.5, null,
+];
+
+const ARTHUR_CELLO: Array<number | null> = [
+  NOTE.A3, null, null, null, null, null, NOTE.G3, null,
+  NOTE.F3, null, null, null, NOTE.E3, null, null, null,
+  NOTE.D3, null, null, NOTE.F3, null, null, NOTE.A3, null,
+  NOTE.G3, null, null, null, NOTE.E3, null, null, null,
+];
+
+// 4. MARCUS [2] Civil Engineering ("Ironwork & Warm Brass" - G Dorian steady mechanical builder groove)
+const MARCUS_BASS: Array<number | null> = [
+  NOTE.G2, null, NOTE.G2, NOTE.D3, null, NOTE.F2, NOTE.G2, null,
+  NOTE.Bb2, null, NOTE.F2, NOTE.G2, null, NOTE.C3, NOTE.Bb2, null,
+  NOTE.G2, null, NOTE.G2, NOTE.D3, null, NOTE.Eb2, NOTE.F2, null,
+  NOTE.C3, null, NOTE.Bb2, NOTE.A2, null, NOTE.F2, NOTE.D2, null,
+];
+
+const MARCUS_BRASS: Array<number[] | null> = [
+  [NOTE.G3, NOTE.D4], null, null, [NOTE.G3, NOTE.C4],
+  null, null, [NOTE.F3, NOTE.C4], null,
+  [NOTE.Bb3, NOTE.F4], null, null, null,
+  [NOTE.A3, NOTE.D4], null, [NOTE.G3, NOTE.D4], null,
+  [NOTE.G3, NOTE.D4], null, null, [NOTE.F3, NOTE.C4],
+  null, null, [NOTE.Eb3, NOTE.Bb3], null,
+  [NOTE.C3, NOTE.G3, NOTE.C4], null, null, null,
+  [NOTE.D3, NOTE.A3, NOTE.D4], null, null, null,
+];
+
+// 5. LEO [3] Urban Scout ("Rooftop Pizzicato & Bass" - E Minor agile nocturnal sneaker)
+const LEO_BASS: Array<number | null> = [
+  NOTE.E2, null, NOTE.G2, null, NOTE.B2, null, NOTE.A2, NOTE.G2,
+  NOTE.E2, null, NOTE.D3, null, NOTE.B2, null, NOTE.G2, null,
+  NOTE.C3, null, NOTE.B2, null, NOTE.A2, null, NOTE.G2, NOTE.Fs2,
+  NOTE.E2, null, NOTE.B2, null, NOTE.E3 * 0.5, null, NOTE.B2, null,
+];
+
+const LEO_PIZZ: Array<number | null> = [
+  NOTE.E4, null, NOTE.G4, NOTE.B4, null, NOTE.Bb4, NOTE.A4, NOTE.G4,
+  null, NOTE.E4, null, NOTE.G4, NOTE.B4, null, NOTE.D5, null,
+  NOTE.C5, null, NOTE.B4, NOTE.A4, null, NOTE.G4, NOTE.Fs4, null,
+  NOTE.E4, null, null, NOTE.G4, NOTE.Fs4, NOTE.E4, null, null,
+];
+
+// 6. MAYA [4] & MINI-ROVER ("Analog Rhodes Telemetry" - C Dorian clean precision synth & bell)
+const MAYA_BASS: Array<number | null> = [
+  NOTE.C2, null, NOTE.C3, null, NOTE.G2, null, NOTE.Bb2, null,
+  NOTE.C2, null, NOTE.Eb3, null, NOTE.D3, null, NOTE.Bb2, null,
+  NOTE.Ab2, null, NOTE.Eb3, null, NOTE.G2, null, NOTE.D3, null,
+  NOTE.F2, null, NOTE.C3, null, NOTE.G2, null, NOTE.B2, null,
+];
+
+const MAYA_RHODES: Array<number[] | null> = [
+  [NOTE.C4, NOTE.Eb4, NOTE.G4, NOTE.Bb4], null, null, null,
+  null, null, [NOTE.D4, NOTE.F4, NOTE.Bb4], null,
+  [NOTE.Eb4, NOTE.G4, NOTE.C5], null, null, null,
+  null, null, [NOTE.D4, NOTE.G4, NOTE.Bb4], null,
+  [NOTE.Ab3, NOTE.C4, NOTE.Eb4, NOTE.G4], null, null, null,
+  null, null, [NOTE.G3, NOTE.B3, NOTE.D4, NOTE.F4], null,
+  [NOTE.F3, NOTE.Ab3, NOTE.C4, NOTE.Eb4], null, null, null,
+  [NOTE.G3, NOTE.D4, NOTE.F4], null, null, null,
+];
+
+const ROVER_MICRO_ARP: Array<number | null> = [
+  NOTE.C5, NOTE.Eb5, NOTE.G5, NOTE.Bb4, NOTE.C5, NOTE.G5, NOTE.Eb5, NOTE.C5,
+  NOTE.D5, NOTE.F5, NOTE.Bb4, NOTE.D5, NOTE.G5, NOTE.F5, NOTE.D5, NOTE.Bb4,
+  NOTE.Ab4, NOTE.C5, NOTE.Eb5, NOTE.G5, NOTE.Eb5, NOTE.C5, NOTE.G4, NOTE.Eb5,
+  NOTE.F4, NOTE.G4, NOTE.Bb4, NOTE.D5, NOTE.G5, NOTE.D5, NOTE.Bb4, NOTE.G4,
 ];
 
 class SoundEngine {
@@ -150,11 +253,14 @@ class SoundEngine {
   // Procedural Music Sequencer state
   private musicMode: MusicMode = 'off';
   private musicHeat = 0;
+  private musicStudent: StudentId = 'history';
+  private musicRoverActive = false;
   private musicDucked = false;
   private musicTimer: number | null = null;
   private musicStep = 0;
   private musicBar = 0;
   private currentStepMs = 0;
+  private currentThemeId = 'off';
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -281,14 +387,26 @@ class SoundEngine {
   setVoiceDucking(ducked: boolean): void {
     this.musicDucked = ducked;
     if (!this.ctx || !this.musicGain) return;
-    const profile = getMusicProfile(this.musicMode, this.musicHeat);
+    const profile = getMusicProfile(
+      this.musicMode,
+      this.musicHeat,
+      this.musicStudent,
+      this.musicRoverActive
+    );
     const target = (ducked ? 0.24 : 0.92) * (profile.masterLevel || 0.72);
     this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.16);
   }
 
-  setMusicMode(mode: MusicMode, heat = 0): void {
+  setMusicMode(
+    mode: MusicMode,
+    heat = 0,
+    activeStudent: StudentId = 'history',
+    roverActive = false
+  ): void {
     this.musicMode = mode;
     this.musicHeat = Math.max(0, Math.min(100, heat));
+    this.musicStudent = activeStudent;
+    this.musicRoverActive = roverActive;
 
     if (mode === 'off' || this.muted) {
       this.stopMusicLoop();
@@ -310,13 +428,22 @@ class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const profile = getMusicProfile(this.musicMode, this.musicHeat);
+    const profile = getMusicProfile(
+      this.musicMode,
+      this.musicHeat,
+      this.musicStudent,
+      this.musicRoverActive
+    );
     if (this.musicGain) {
       const target = (this.musicDucked ? 0.24 : 0.92) * profile.masterLevel;
       this.musicGain.gain.setTargetAtTime(target, ctx.currentTime, 0.18);
     }
 
-    if (this.musicTimer !== null && this.currentStepMs === profile.stepIntervalMs) {
+    if (
+      this.musicTimer !== null &&
+      this.currentStepMs === profile.stepIntervalMs &&
+      this.currentThemeId === profile.themeId
+    ) {
       return;
     }
 
@@ -325,6 +452,10 @@ class SoundEngine {
       this.musicTimer = null;
     }
 
+    if (this.currentThemeId !== profile.themeId) {
+      this.musicStep = 0;
+    }
+    this.currentThemeId = profile.themeId;
     this.currentStepMs = profile.stepIntervalMs;
     this.runMusicStep();
     this.musicTimer = window.setInterval(() => {
@@ -338,6 +469,7 @@ class SoundEngine {
       this.musicTimer = null;
     }
     this.currentStepMs = 0;
+    this.currentThemeId = 'off';
   }
 
   private playMusicVoice(
@@ -488,87 +620,425 @@ class SoundEngine {
     src.stop(now + duration + 0.02);
   }
 
+  // Sparkly celesta / antique music-box chime for Home Screen midnight waltz
+  private playCelestaBell(freq: number, duration: number, gainPeak: number, swingDelay = 0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime + 0.014 + swingDelay;
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    osc.type = 'sine';
+    overtone.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    overtone.frequency.setValueAtTime(freq * 2.0, now);
+
+    const overGain = ctx.createGain();
+    overGain.gain.setValueAtTime(0.22, now);
+    overGain.gain.exponentialRampToValueAtTime(0.02, now + Math.min(0.18, duration * 0.4));
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(this.musicGain);
+    if (this.musicWetSend) {
+      gain.connect(this.musicWetSend);
+    }
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + duration + 0.04);
+    overtone.stop(now + duration + 0.04);
+  }
+
+  // Crisp scholarly baroque harpsichord pluck for Arthur [1]
+  private playHarpsichordPluck(freq: number, duration: number, gainPeak: number, swingDelay = 0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime + 0.014 + swingDelay;
+    const oscA = ctx.createOscillator();
+    const oscB = ctx.createOscillator();
+    oscA.type = 'sawtooth';
+    oscB.type = 'triangle';
+    oscA.frequency.setValueAtTime(freq, now);
+    oscB.frequency.setValueAtTime(freq * 2.0, now);
+
+    const oscBGain = ctx.createGain();
+    oscBGain.gain.setValueAtTime(0.28, now);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3200, now);
+    filter.frequency.exponentialRampToValueAtTime(750, now + duration);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    oscA.connect(filter);
+    oscB.connect(oscBGain);
+    oscBGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+    if (this.musicWetSend) {
+      gain.connect(this.musicWetSend);
+    }
+
+    oscA.start(now);
+    oscB.start(now);
+    oscA.stop(now + duration + 0.04);
+    oscB.stop(now + duration + 0.04);
+  }
+
+  // Grounded warm muted brass horn for Marcus [2]
+  private playWarmBrass(freq: number, duration: number, gainPeak: number, swingDelay = 0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime + 0.014 + swingDelay;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq * 0.992, now);
+    osc.frequency.linearRampToValueAtTime(freq, now + 0.04);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, now);
+    filter.frequency.linearRampToValueAtTime(980, now + 0.06);
+    filter.frequency.exponentialRampToValueAtTime(380, now + duration);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.032);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+    if (this.musicWetSend) {
+      gain.connect(this.musicWetSend);
+    }
+
+    osc.start(now);
+    osc.stop(now + duration + 0.04);
+  }
+
+  // Agile staccato pizzicato strings for Leo [3]
+  private playPizzicato(freq: number, duration: number, gainPeak: number, swingDelay = 0): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime + 0.014 + swingDelay;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq * 1.018, now);
+    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.018);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1950, now);
+    filter.frequency.exponentialRampToValueAtTime(460, now + duration);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+    if (this.musicWetSend) {
+      gain.connect(this.musicWetSend);
+    }
+
+    osc.start(now);
+    osc.stop(now + duration + 0.04);
+  }
+
+  // Glassy electric Rhodes / clean robotics synth chime for Maya [4] & Mini-Rover
+  private playAnalogRhodes(
+    freq: number,
+    duration: number,
+    gainPeak: number,
+    swingDelay = 0,
+    bellMix = 0.25
+  ): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime + 0.014 + swingDelay;
+    const carrier = ctx.createOscillator();
+    const tine = ctx.createOscillator();
+    carrier.type = 'sine';
+    tine.type = 'triangle';
+    carrier.frequency.setValueAtTime(freq, now);
+    tine.frequency.setValueAtTime(freq * 3.0, now);
+
+    const tineGain = ctx.createGain();
+    tineGain.gain.setValueAtTime(bellMix, now);
+    tineGain.gain.exponentialRampToValueAtTime(0.015, now + 0.09);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    carrier.connect(gain);
+    tine.connect(tineGain);
+    tineGain.connect(gain);
+    gain.connect(this.musicGain);
+    if (this.musicWetSend) {
+      gain.connect(this.musicWetSend);
+    }
+
+    carrier.start(now);
+    tine.start(now);
+    carrier.stop(now + duration + 0.04);
+    tine.stop(now + duration + 0.04);
+  }
+
+  // Lush detuned chamber string swell for Home Cover & Character Intro Overture
+  private playChamberPad(freq: number, duration: number, gainPeak: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime + 0.015;
+    const oscA = ctx.createOscillator();
+    const oscB = ctx.createOscillator();
+    oscA.type = 'sawtooth';
+    oscB.type = 'triangle';
+    oscA.frequency.setValueAtTime(freq * 0.997, now);
+    oscB.frequency.setValueAtTime(freq * 1.003, now);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(340, now);
+    filter.frequency.linearRampToValueAtTime(840, now + Math.min(0.6, duration * 0.35));
+    filter.frequency.exponentialRampToValueAtTime(360, now + duration);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.45, duration * 0.3));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    oscA.connect(filter);
+    oscB.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+    if (this.musicWetSend) {
+      gain.connect(this.musicWetSend);
+    }
+
+    oscA.start(now);
+    oscB.start(now);
+    oscA.stop(now + duration + 0.05);
+    oscB.stop(now + duration + 0.05);
+  }
+
   private runMusicStep(): void {
     if (this.muted || this.musicMode === 'off') return;
     if (!this.ctx || this.ctx.state !== 'running') return;
 
+    const step64 = this.musicStep % 64;
     const step = this.musicStep % 32;
-    const profile = getMusicProfile(this.musicMode, this.musicHeat);
-    const swingDelay = step % 2 === 1 ? 0.014 : 0;
+    const profile = getMusicProfile(
+      this.musicMode,
+      this.musicHeat,
+      this.musicStudent,
+      this.musicRoverActive
+    );
+    const swingDelay = step % 2 === 1 ? 0.013 : 0;
 
-    if (this.musicMode === 'menu' || this.musicMode === 'briefing') {
-      // Warm sustained chamber pad on bar downbeats (every 16 steps)
+    if (profile.themeId === 'menu') {
+      // HOME & COVER: Warm nocturnal chamber waltz with celesta, felt piano & string swells
       if (step % 16 === 0) {
-        const chordIdx = (this.musicBar * 2 + (step === 16 ? 1 : 0)) % MENU_CHORDS.length;
-        const chord = MENU_CHORDS[chordIdx];
-        chord.forEach((freq) => {
-          this.playMusicVoice(freq, 2.9, 'sine', 0.02, 620, 0.32, 0, true);
+        const chordIdx = (this.musicBar * 2 + (step === 16 ? 1 : 0)) % HOME_CHORDS.length;
+        HOME_CHORDS[chordIdx].forEach((freq, idx) => {
+          if (idx < 3) {
+            this.playChamberPad(freq, 2.75, 0.012);
+          } else {
+            this.playMusicVoice(freq, 2.6, 'sine', 0.016, 680, 0.32, 0, true);
+          }
         });
       }
-
-      // Woody upright bass
-      const bassNote = MENU_BASS[step];
+      const bassNote = HOME_BASS[step64];
       if (bassNote) {
-        this.playUprightBass(bassNote, 0.56, 0.072, swingDelay);
+        this.playUprightBass(bassNote, 0.62, 0.072, swingDelay);
       }
-
-      // Warm felt-piano lyrical motif into stereo chamber delay
-      const melodyNote = MENU_MELODY[step];
-      if (melodyNote) {
-        this.playFeltKey(melodyNote, 0.85, 0.044, swingDelay);
+      const feltNote = HOME_FELT_ARPS[step64];
+      if (feltNote) {
+        this.playFeltKey(feltNote, 0.72, 0.025, swingDelay);
       }
-
-      // Gentle brushed cymbal / soft pulse
+      const chimeNote = HOME_CELESTA[step64];
+      if (chimeNote) {
+        this.playCelestaBell(chimeNote, 1.05, 0.044, swingDelay);
+      }
+      if (step % 6 === 0) {
+        this.playMusicVoice(NOTE.F2, 0.14, 'sine', 0.044, 165, 0.006, 0, false);
+      } else if (step % 6 === 2 || step % 6 === 4) {
+        this.playMusicBrush(0.012, 2200, 0.038, swingDelay);
+      }
+    } else if (profile.themeId === 'intro') {
+      // 4-CHARACTER INTRO CLIP: Sweeping chamber overture accented by active character's timbre
+      if (step % 16 === 0) {
+        const chordIdx = (this.musicBar * 2 + (step === 16 ? 1 : 0)) % INTRO_CHORDS.length;
+        INTRO_CHORDS[chordIdx].forEach((freq, idx) => {
+          if (idx < 3) {
+            this.playChamberPad(freq, 2.85, 0.014);
+          }
+          this.playFeltKey(freq * (idx === 0 ? 1 : 1), 1.4, 0.022, idx * 0.035);
+        });
+      }
+      const bassNote = HOME_BASS[step64] ?? BRIEFING_BASS[step];
+      if (bassNote) {
+        this.playUprightBass(bassNote, 0.56, 0.074, 0);
+      }
+      const leadNote = INTRO_MELODY[step64];
+      if (leadNote) {
+        if (this.musicStudent === 'history') {
+          this.playHarpsichordPluck(leadNote, 0.45, 0.028, swingDelay * 0.5);
+        } else if (this.musicStudent === 'engineer') {
+          this.playWarmBrass(leadNote * 0.5, 0.65, 0.026, swingDelay);
+        } else if (this.musicStudent === 'scout') {
+          this.playPizzicato(leadNote, 0.34, 0.036, swingDelay);
+        } else {
+          this.playAnalogRhodes(leadNote, 0.68, 0.028, 0, 0.3);
+        }
+        this.playCelestaBell(leadNote, 0.85, 0.022, swingDelay);
+      }
       if (step % 8 === 0) {
-        this.playMusicVoice(NOTE.D2, 0.14, 'sine', 0.045, 160, 0.006, 0, false);
+        this.playMusicVoice(NOTE.D2, 0.16, 'sine', 0.048, 170, 0.006, 0, false);
       } else if (step % 4 === 2) {
-        this.playMusicBrush(0.012, 2200, 0.042, swingDelay);
+        this.playMusicBrush(0.014, 2400, 0.038, swingDelay);
       }
-    } else if (this.musicMode === 'stealth') {
+    } else if (profile.themeId === 'briefing') {
+      // BRIEFING: Soft, unobtrusive felt piano dossier bed
+      if (step % 16 === 0) {
+        const chordIdx = (this.musicBar * 2 + (step === 16 ? 1 : 0)) % BRIEFING_CHORDS.length;
+        BRIEFING_CHORDS[chordIdx].forEach((freq) => {
+          this.playMusicVoice(freq, 3.1, 'sine', 0.016, 540, 0.4, 0, true);
+        });
+      }
+      const bassNote = BRIEFING_BASS[step];
+      if (bassNote) {
+        this.playUprightBass(bassNote, 0.68, 0.06, 0);
+      }
+      const melodyNote = BRIEFING_MELODY[step];
+      if (melodyNote) {
+        this.playFeltKey(melodyNote, 0.95, 0.036, swingDelay);
+      }
+      if (step % 8 === 0) {
+        this.playMusicVoice(NOTE.D2, 0.15, 'sine', 0.036, 150, 0.008, 0, false);
+      }
+    } else {
+      // CHARACTER STEALTH THEMES (adapt tempo & tension to Campus Heat)
       const highTension = profile.tensionTier === 2;
       const midTension = profile.tensionTier >= 1;
 
-      const bassSeq = highTension ? STEALTH_BASS_TENSE : STEALTH_BASS_CALM;
-      const bassNote = bassSeq[step];
-      if (bassNote) {
-        this.playUprightBass(
-          bassNote,
-          highTension ? 0.28 : 0.42,
-          highTension ? 0.084 : 0.075,
-          swingDelay
-        );
+      if (profile.themeId === 'history') {
+        // ARTHUR [1]: Scholarly Neo-Baroque Harpsichord & Chamber Cello (D Minor)
+        const bassNote = ARTHUR_BASS[step];
+        if (bassNote) {
+          this.playUprightBass(bassNote, 0.48, highTension ? 0.08 : 0.072, 0);
+        }
+        const harpNote = ARTHUR_HARPSICHORD[step];
+        if (harpNote && (midTension || step % 2 === 0)) {
+          this.playHarpsichordPluck(harpNote, 0.34, 0.032, swingDelay * 0.5);
+        }
+        const celloNote = ARTHUR_CELLO[step];
+        if (celloNote) {
+          this.playMusicVoice(celloNote, 1.2, 'sawtooth', 0.02, 540, 0.14, 0, true);
+        }
+        if (step % 8 === 0) {
+          this.playMusicVoice(NOTE.D2, 0.14, 'sine', 0.048, 175, 0.006, 0, false);
+        } else if (step % 4 === 2) {
+          this.playMusicBrush(midTension ? 0.018 : 0.012, 2300, 0.036, swingDelay);
+        }
+      } else if (profile.themeId === 'engineer') {
+        // MARCUS [2]: Grounded Brass & Mechanical Anvil Groove (G Dorian)
+        const bassNote = MARCUS_BASS[step];
+        if (bassNote) {
+          this.playUprightBass(bassNote, 0.36, highTension ? 0.088 : 0.078, swingDelay);
+        }
+        const stab = MARCUS_BRASS[step];
+        if (stab) {
+          stab.forEach((f) => this.playWarmBrass(f, 0.48, 0.028, swingDelay));
+        }
+        // Tactile steel-wrench & woodblock mechanical rhythm
+        if (step % 4 === 0) {
+          this.playMusicVoice(88, 0.13, 'sine', 0.06, 185, 0.005, 0, false);
+        } else if (step % 4 === 2) {
+          this.playMusicVoice(420, 0.045, 'triangle', 0.022, 1600, 0.003, swingDelay, false);
+          this.playMusicBrush(0.018, 1450, 0.035, swingDelay);
+        } else if (midTension && step % 2 === 1) {
+          this.playMusicBrush(0.011, 3100, 0.022, swingDelay);
+        }
+      } else if (profile.themeId === 'scout') {
+        // LEO [3]: Agile Rooftop Pizzicato & Swung Walking Bass (E Minor)
+        const bassNote = LEO_BASS[step];
+        if (bassNote) {
+          this.playUprightBass(bassNote, 0.3, highTension ? 0.086 : 0.076, swingDelay * 1.15);
+        }
+        const pizzNote = LEO_PIZZ[step];
+        if (pizzNote) {
+          this.playPizzicato(pizzNote, 0.24, 0.042, swingDelay * 1.15);
+        }
+        if (step % 4 === 0) {
+          this.playMusicVoice(92, 0.11, 'sine', 0.052, 190, 0.004, 0, false);
+        } else if (step % 2 === 1) {
+          this.playMusicBrush(step % 4 === 3 ? 0.02 : 0.012, 3900, 0.028, swingDelay * 1.15);
+        }
+      } else {
+        // MAYA [4] & MINI-ROVER: Clean Analog Rhodes Telemetry + Rover Micro-Circuit Arpeggio (C Dorian)
+        const isRover = profile.themeId === 'rover';
+        const bassNote = MAYA_BASS[step];
+        if (bassNote) {
+          this.playUprightBass(bassNote, 0.38, 0.075, 0);
+        }
+        const chord = MAYA_RHODES[step];
+        if (chord) {
+          chord.forEach((f) => this.playAnalogRhodes(f, 0.65, 0.02, 0, 0.2));
+        }
+        if (isRover) {
+          const arpNote = ROVER_MICRO_ARP[step];
+          if (arpNote) {
+            this.playAnalogRhodes(arpNote, 0.18, 0.028, 0, 0.4);
+          }
+        } else if (step % 4 === 2) {
+          const chime = ROVER_MICRO_ARP[step];
+          if (chime) {
+            this.playAnalogRhodes(chime, 0.42, 0.026, swingDelay, 0.25);
+          }
+        }
+        if (step % 4 === 0) {
+          this.playMusicVoice(78, 0.12, 'sine', 0.052, 170, 0.004, 0, false);
+        } else if (step % 2 === 1) {
+          this.playMusicBrush(isRover ? 0.015 : 0.01, 4600, 0.02, 0);
+        }
       }
 
-      const chord = STEALTH_KEYS[step];
-      if (chord) {
-        chord.forEach((freq) => {
-          this.playFeltKey(freq, 0.45, 0.019, swingDelay);
-        });
-      }
-
-      const motifNote = STEALTH_MOTIF[step];
-      if (motifNote) {
-        this.playFeltKey(motifNote, 0.62, 0.032, swingDelay);
-      }
-
-      // Warm stealth brushed groove
-      if (step % 4 === 0) {
-        this.playMusicVoice(84, 0.13, 'sine', 0.055, 180, 0.005, 0, false);
-        this.playMusicBrush(0.014, 420, 0.05, 0);
-      } else if (step % 4 === 2) {
-        this.playMusicBrush(midTension ? 0.022 : 0.015, 2700, 0.042, swingDelay);
-      } else if (midTension && step % 2 === 1) {
-        this.playMusicBrush(0.01, 4100, 0.025, swingDelay);
-      }
-
-      // Extra urgent muted cello pulse under high alert
       if (highTension && step % 2 === 0) {
-        this.playMusicVoice(NOTE.D3, 0.16, 'sawtooth', 0.015, 580, 0.01, 0, true);
+        const tensionRoot =
+          profile.themeId === 'engineer'
+            ? NOTE.G3
+            : profile.themeId === 'scout'
+              ? NOTE.E3
+              : profile.themeId === 'tech' || profile.themeId === 'rover'
+                ? NOTE.C3
+                : NOTE.D3;
+        this.playMusicVoice(tensionRoot, 0.14, 'sawtooth', 0.014, 580, 0.01, 0, true);
       }
     }
 
-    this.musicStep = (this.musicStep + 1) % 32;
-    if (this.musicStep === 0) {
+    this.musicStep = (this.musicStep + 1) % 64;
+    if (this.musicStep % 32 === 0) {
       this.musicBar = (this.musicBar + 1) % 16;
     }
   }
@@ -760,6 +1230,16 @@ class SoundEngine {
     this.playTone(440, 0.18, 'triangle', 0.035, 440, 0.06, false, 1600);
   }
 
+  playCoverEnter(): void {
+    this.hasUserGesture = true;
+    const ctx = this.ensureContext();
+    if (ctx) {
+      [NOTE.D4, NOTE.F4, NOTE.A4, NOTE.E5].forEach((freq, idx) => {
+        this.playCelestaBell(freq, 1.2, 0.036, idx * 0.055);
+      });
+    }
+  }
+
   playTapeStart(): void {
     this.playNoiseBurst(0.045, 'bandpass', 1400, 2.5, 0.06, 0);
     this.playTone(180, 0.07, 'triangle', 0.05, 260, 0.02, false);
@@ -799,9 +1279,16 @@ class SoundEngine {
     this.playTone(sprinting ? 132 : 96, 0.055, 'triangle', sprinting ? 0.048 : 0.026, 54);
   }
 
-  playSwitchStudent(): void {
-    this.playTone(392, 0.06, 'sine', 0.045, 587.33);
-    this.playNoiseBurst(0.03, 'highpass', 2200, 1.0, 0.02);
+  playSwitchStudent(studentId: StudentId = 'history'): void {
+    const motifMap: Record<StudentId, [number, number]> = {
+      history: [440, 587.33],   // D4-A4-D5 scholarly fifth
+      engineer: [293.66, 392],  // G-D grounded brass fourth
+      scout: [493.88, 659.25],  // B-E nimble fifth
+      tech: [523.25, 783.99],   // C-G clean chime
+    };
+    const [n1, n2] = motifMap[studentId] ?? motifMap.history;
+    this.playTone(n1, 0.065, studentId === 'engineer' ? 'triangle' : 'sine', 0.042, n2);
+    this.playNoiseBurst(0.028, 'highpass', 2200, 1.0, 0.018);
   }
 
   playRoverToggle(deploying = true): void {

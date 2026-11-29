@@ -295,6 +295,72 @@
   animation: briefing-eq-bar 0.72s ease-in-out infinite;
 }
 
+@keyframes cover-mote-float {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0) scale(0.95);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(10px, -18px, 0) scale(1.15);
+  }
+}
+
+@keyframes cover-cta-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.035);
+  }
+}
+
+@keyframes intro-portrait-reveal {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.07) translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes intro-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cover-mote {
+  animation: cover-mote-float 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cover-cta-ring {
+  animation: cover-cta-pulse 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.intro-portrait-reveal {
+  animation: intro-portrait-reveal 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.intro-panel-enter {
+  animation: intro-panel-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

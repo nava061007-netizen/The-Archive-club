@@ -12,8 +12,15 @@ import {
   tileCenter,
   InputState,
 } from './engine';
-import { buildBriefingBeats, getMusicProfile, getStageVoiceScript } from './briefing';
+import {
+  buildBriefingBeats,
+  getCharacterMusicTheme,
+  getMusicProfile,
+  getStageVoiceScript,
+} from './briefing';
+import { buildIntroClipBeats, getIntroBeatAtRatio } from './intro';
 import { getStageRiskLevel, MAP_COLS, MAP_ROWS, STAGES } from './stages';
+import { INTRO_VOICE_SCRIPT } from './voice-scripts';
 
 function neutralInput(overrides: Partial<InputState> = {}): InputState {
   return {
@@ -356,19 +363,79 @@ test('getMusicProfile adapts tempo and tension tier across menu, briefing, steal
   const off = getMusicProfile('off', 80);
   assert.equal(off.bpm, 0);
   assert.equal(off.masterLevel, 0);
+  assert.equal(off.themeId, 'off');
 
   const menu = getMusicProfile('menu', 0);
   const briefing = getMusicProfile('briefing', 0);
+  assert.equal(menu.themeId, 'menu');
+  assert.equal(briefing.themeId, 'briefing');
   assert.ok(menu.bpm > briefing.bpm);
   assert.ok(menu.masterLevel > briefing.masterLevel);
 
-  const calm = getMusicProfile('stealth', 10);
-  const mid = getMusicProfile('stealth', 45);
-  const high = getMusicProfile('stealth', 85);
+  const calm = getMusicProfile('stealth', 10, 'history', false);
+  const mid = getMusicProfile('stealth', 45, 'history', false);
+  const high = getMusicProfile('stealth', 85, 'history', false);
   assert.equal(calm.tensionTier, 0);
   assert.equal(mid.tensionTier, 1);
   assert.equal(high.tensionTier, 2);
   assert.ok(high.bpm > mid.bpm && mid.bpm > calm.bpm);
+});
+
+test('getCharacterMusicTheme & getMusicProfile provide distinct themes per screen and character', () => {
+  assert.equal(getCharacterMusicTheme('off'), null);
+
+  const menu = getCharacterMusicTheme('menu');
+  const intro = getCharacterMusicTheme('intro');
+  const briefing = getCharacterMusicTheme('briefing');
+  const arthur = getCharacterMusicTheme('stealth', 'history', false);
+  const marcus = getCharacterMusicTheme('stealth', 'engineer', false);
+  const leo = getCharacterMusicTheme('stealth', 'scout', false);
+  const maya = getCharacterMusicTheme('stealth', 'tech', false);
+  const rover = getCharacterMusicTheme('stealth', 'tech', true);
+
+  const themes = [menu, intro, briefing, arthur, marcus, leo, maya, rover];
+  assert.ok(themes.every((t) => t !== null));
+
+  const themeIds = new Set(themes.map((t) => t!.themeId));
+  const titles = new Set(themes.map((t) => t!.title));
+
+  assert.equal(themeIds.size, 8);
+  assert.equal(titles.size, 8);
+
+  const introProfile = getMusicProfile('intro', 0);
+  assert.equal(introProfile.themeId, 'intro');
+  assert.ok(introProfile.bpm > briefing!.baseBpm);
+
+  // Verify Maya -> Mini-Rover activates only when Maya is active and rover is deployed
+  assert.equal(getMusicProfile('stealth', 0, 'scout', true).themeId, 'scout');
+  assert.equal(getMusicProfile('stealth', 0, 'tech', false).themeId, 'tech');
+  const roverProfile = getMusicProfile('stealth', 0, 'tech', true);
+  assert.equal(roverProfile.themeId, 'rover');
+  assert.ok(roverProfile.stepIntervalMs < getMusicProfile('stealth', 0, 'tech', false).stepIntervalMs);
+});
+
+test('buildIntroClipBeats & INTRO_VOICE_SCRIPT cover all 4 characters in sync', () => {
+  const beats = buildIntroClipBeats();
+  assert.equal(beats.length, 5);
+  assert.deepEqual(
+    beats.map((b) => b.studentId),
+    ['crew', 'history', 'engineer', 'scout', 'tech']
+  );
+
+  for (const beat of beats) {
+    assert.ok(beat.portraitUrl.startsWith('/src/assets/images/'), `${beat.id} portraitUrl`);
+    assert.ok(beat.caption.length > 25, `${beat.id} caption`);
+  }
+
+  assert.equal(INTRO_VOICE_SCRIPT.beatSplits.length, 5);
+  assert.ok(INTRO_VOICE_SCRIPT.ttsScript.includes('<breath>'));
+  assert.ok(!INTRO_VOICE_SCRIPT.plainScript.includes('<breath>'));
+
+  assert.equal(getIntroBeatAtRatio(beats, 0), 0);
+  assert.equal(getIntroBeatAtRatio(beats, 0.2), 1);
+  assert.equal(getIntroBeatAtRatio(beats, 0.42), 2);
+  assert.equal(getIntroBeatAtRatio(beats, 0.63), 3);
+  assert.equal(getIntroBeatAtRatio(beats, 0.85), 4);
 });
 
 test('getStageVoiceScript provides natural uninterrupted scripts with ordered beat splits', () => {
