@@ -1,0 +1,10 @@
+{
+  "name": "The Archive Club",
+  "short_name": "Archive Club",
+  "description": "Grounded tactical stealth and campus mystery adventure.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0e1318",
+  "theme_color": "#0e1318"
+}

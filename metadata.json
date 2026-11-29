@@ -1,0 +1,6 @@
+{
+  "name": "The Archive Club",
+  "description": "A grounded tactical stealth and historical mystery game where four university students uncover campus secrets after curfew.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
