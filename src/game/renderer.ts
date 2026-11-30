@@ -314,8 +314,10 @@ function drawStudent(
   time: number
 ): void {
   const profile = STUDENT_PROFILES[student.id];
-  const bob = Math.sin(student.walkCycle) * 1.8;
+  const isMoving = Math.abs(student.vx) + Math.abs(student.vy) > 6;
+  const bob = Math.sin(student.walkCycle) * (student.id === 'scout' ? 2.2 : 1.8);
   const breath = 1 + Math.sin(time * 2.8 + profile.slot * 1.3) * 0.025;
+  const sway = Math.sin(student.walkCycle) * (isMoving ? 1 : 0.35);
 
   ctx.save();
   ctx.translate(student.x, student.y + bob);
@@ -338,6 +340,33 @@ function drawStudent(
   ctx.rotate(student.angle);
   ctx.scale(student.squashX * breath, student.squashY * (2 - breath));
 
+  // Role-specific animated trailing cloak/gear beneath shoulders
+  if (student.id === 'scout') {
+    // Character 3 (Leo): agile swaying emerald hoodie tail + shoulder camera glint
+    ctx.fillStyle = '#254a36';
+    ctx.beginPath();
+    ctx.moveTo(-7, -8);
+    ctx.quadraticCurveTo(-15, sway * 3.5, -13, 0);
+    ctx.quadraticCurveTo(-15, 6 + sway * 3.5, -7, 8);
+    ctx.closePath();
+    ctx.fill();
+  } else if (student.id === 'engineer') {
+    // Character 2 (Marcus): swinging copper tool wrench at belt + acoustic pulse arc
+    ctx.save();
+    ctx.translate(-3, 11);
+    ctx.rotate(sway * 0.32 + Math.sin(time * 2.4) * 0.08);
+    ctx.strokeStyle = '#e69553';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 7.5, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Shoulders / Coat
   ctx.fillStyle = student.flashTimer > 0 ? '#ffffff' : profile.coatColor;
   ctx.beginPath();
@@ -347,10 +376,30 @@ function drawStudent(
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Role backpack / harness detail
-  if (student.id === 'scout') {
+  // Role backpack / animated harness detail
+  if (student.id === 'history') {
+    // Character 1 (Arthur): oscillating brass magnifier strap + amber press badge
+    const lensSwing = Math.sin(time * 3 + student.walkCycle * 0.5) * 1.4;
+    ctx.strokeStyle = '#d4a259';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(4, 10 + lensSwing * 0.4, 3.2, 0, Math.PI * 2);
+    ctx.stroke();
+    if (isActive) {
+      ctx.fillStyle = `rgba(245, 196, 105, ${0.22 + Math.sin(time * 4) * 0.1})`;
+      ctx.beginPath();
+      ctx.arc(8, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (student.id === 'scout') {
     ctx.fillStyle = '#2d4739';
     ctx.fillRect(-11, -7, 5, 14);
+    // Animated emerald snake-cam status LED on shoulder pack
+    const ledAlpha = 0.45 + Math.sin(time * 6.5) * 0.45;
+    ctx.fillStyle = `rgba(98, 196, 140, ${ledAlpha})`;
+    ctx.beginPath();
+    ctx.arc(-8.5, -4, 1.8, 0, Math.PI * 2);
+    ctx.fill();
   } else if (student.id === 'engineer') {
     ctx.strokeStyle = '#d48244';
     ctx.lineWidth = 2;
@@ -360,9 +409,39 @@ function drawStudent(
     ctx.moveTo(-6, 10);
     ctx.lineTo(4, -10);
     ctx.stroke();
+    // Pulsing copper chest stud-finder indicator + front masonry scan ring when active
+    ctx.fillStyle = `rgba(245, 179, 120, ${0.6 + Math.sin(time * 5) * 0.35})`;
+    ctx.beginPath();
+    ctx.arc(-1, 0, 2, 0, Math.PI * 2);
+    ctx.fill();
+    if (isActive) {
+      const scanPhase = (time * 1.4) % 1;
+      ctx.strokeStyle = `rgba(230, 149, 83, ${0.48 * (1 - scanPhase)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(10, 0, 5 + scanPhase * 9, -0.75, 0.75);
+      ctx.stroke();
+    }
   } else if (student.id === 'tech') {
     ctx.fillStyle = '#385d63';
     ctx.fillRect(-10, -8, 6, 16);
+    // Character 4 (Maya): articulated telemetry antenna + pulsing radio wave arcs
+    const antennaPulse = (time * 1.8) % 1;
+    ctx.strokeStyle = '#89ddf2';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-9, -6);
+    ctx.lineTo(-14, -9 + sway * 1.1);
+    ctx.stroke();
+    ctx.fillStyle = '#89ddf2';
+    ctx.beginPath();
+    ctx.arc(-14, -9 + sway * 1.1, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(110, 196, 219, ${(isActive ? 0.65 : 0.32) * (1 - antennaPulse)})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(-14, -9 + sway * 1.1, 3 + antennaPulse * 7, Math.PI * 0.6, Math.PI * 1.4);
+    ctx.stroke();
   }
 
   // Head

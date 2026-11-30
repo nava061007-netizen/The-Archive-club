@@ -92,6 +92,187 @@ function pickSoftMaleVoice(): SpeechSynthesisVoice | null {
   }
 }
 
+const CharacterStageAnimation: React.FC<{ studentId: StudentId | 'crew'; accentColor: string }> = ({
+  studentId,
+  accentColor,
+}) => {
+  const labelMap: Record<StudentId | 'crew', string> = {
+    crew: 'Active Rig · Coordinated Four-Point Formation',
+    history: 'Active Rig · Brass Cipher Lens & Press Seal',
+    engineer: 'Active Rig · Acoustic Stud-Finder & Valve Wrench',
+    scout: 'Active Rig · Duct Grapple & Wind-Up Decoy',
+    tech: 'Active Rig · Tracked Mini-Rover Telemetry',
+  };
+
+  return (
+    <div
+      data-testid={`intro-anim-${studentId}`}
+      className="rounded-lg border border-[#222d3a] bg-[#0e151e]/90 px-3.5 py-2.5 overflow-hidden"
+    >
+      <div className="flex items-center justify-between text-[11px] font-mono-num text-[#9aa6b5] mb-1.5">
+        <span>{labelMap[studentId]}</span>
+        <span style={{ color: accentColor }}>LIVE RIG</span>
+      </div>
+
+      <svg
+        viewBox="0 0 260 56"
+        className="w-full h-14 overflow-visible"
+        aria-hidden="true"
+      >
+        {studentId === 'crew' && (
+          <g>
+            <line x1="20" y1="28" x2="240" y2="28" stroke="#222e3d" strokeWidth="1.5" strokeDasharray="4 4" />
+            <g className="intro-astrolabe-spin">
+              <circle cx="48" cy="28" r="16" fill="none" stroke="#d4a259" strokeWidth="1.2" strokeDasharray="6 4" opacity="0.8" />
+              <circle cx="48" cy="28" r="10" fill="none" stroke="#f5c469" strokeWidth="1" opacity="0.55" />
+            </g>
+            {[
+              { x: 48, color: '#d4a259', label: '1' },
+              { x: 102, color: '#e69553', label: '2' },
+              { x: 156, color: '#62c48c', label: '3' },
+              { x: 210, color: '#6ec4db', label: '4' },
+            ].map((node, idx) => (
+              <g key={node.label}>
+                <circle
+                  cx={node.x}
+                  cy="28"
+                  r="11"
+                  fill="none"
+                  stroke={node.color}
+                  strokeWidth="1.2"
+                  className="intro-sonar-ring"
+                  style={{ animationDelay: `${idx * 350}ms` }}
+                />
+                <circle cx={node.x} cy="28" r="7" fill="#131c26" stroke={node.color} strokeWidth="1.5" />
+                <text
+                  x={node.x}
+                  y="31.5"
+                  textAnchor="middle"
+                  fill={node.color}
+                  fontSize="9"
+                  fontFamily="JetBrains Mono, monospace"
+                  fontWeight="700"
+                >
+                  {node.label}
+                </text>
+              </g>
+            ))}
+          </g>
+        )}
+
+        {studentId === 'history' && (
+          <g>
+            <rect x="18" y="10" width="224" height="36" rx="4" fill="#131b25" stroke="#263342" strokeWidth="1" />
+            <text x="32" y="32" fill="#7f8c9d" fontSize="10" fontFamily="Fraunces, serif" letterSpacing="2">
+              VERITAS · CLAVIS · IV
+            </text>
+            <g className="intro-astrolabe-spin">
+              <circle cx="198" cy="28" r="15" fill="none" stroke="#d4a259" strokeWidth="1.2" strokeDasharray="5 3" />
+            </g>
+            <g className="intro-blueprint-scan">
+              <circle cx="52" cy="28" r="13" fill="#d4a259" fillOpacity="0.16" stroke="#f5c469" strokeWidth="1.6" />
+              <line x1="61" y1="37" x2="70" y2="46" stroke="#f5c469" strokeWidth="2.5" strokeLinecap="round" />
+            </g>
+          </g>
+        )}
+
+        {studentId === 'engineer' && (
+          <g>
+            {/* Masonry wall cross-section + hollow void reveal */}
+            <rect x="18" y="11" width="160" height="34" rx="4" fill="#151d26" stroke="#2c3948" strokeWidth="1.2" />
+            <line x1="58" y1="11" x2="58" y2="45" stroke="#232f3d" strokeWidth="1" />
+            <line x1="98" y1="11" x2="98" y2="45" stroke="#232f3d" strokeWidth="1" />
+            <line x1="138" y1="11" x2="138" y2="45" stroke="#232f3d" strokeWidth="1" />
+            {/* Hollow latch sonar target */}
+            <circle cx="118" cy="28" r="9" fill="none" stroke="#e69553" strokeWidth="1.4" className="intro-sonar-ring" />
+            <circle cx="118" cy="28" r="4" fill="#e69553" />
+            {/* Moving acoustic scan beam */}
+            <g className="intro-blueprint-scan">
+              <rect x="26" y="9" width="14" height="38" rx="2" fill="#e69553" fillOpacity="0.24" />
+              <line x1="33" y1="7" x2="33" y2="49" stroke="#f7b377" strokeWidth="1.8" />
+            </g>
+            {/* Pivoting copper shoring wrench */}
+            <g transform="translate(216 28)">
+              <circle cx="0" cy="0" r="16" fill="#131c26" stroke="#e69553" strokeWidth="1.2" strokeOpacity="0.55" />
+              <g className="intro-wrench-pivot">
+                <line x1="-8" y1="8" x2="7" y2="-7" stroke="#f5b378" strokeWidth="3.2" strokeLinecap="round" />
+                <circle cx="8" cy="-8" r="4.2" fill="none" stroke="#f5b378" strokeWidth="2.2" />
+              </g>
+            </g>
+          </g>
+        )}
+
+        {studentId === 'scout' && (
+          <g>
+            {/* Maintenance vent tunnel */}
+            <rect x="16" y="14" width="152" height="28" rx="5" fill="#111a21" stroke="#2b4238" strokeWidth="1.3" />
+            <line x1="22" y1="28" x2="162" y2="28" stroke="#1e3129" strokeWidth="1.2" strokeDasharray="5 4" />
+            {/* Sweeping CCTV cone above vent */}
+            <g className="briefing-sensor-sweep" style={{ transformOrigin: '92px 6px' }}>
+              <polygon points="92,6 68,26 116,26" fill="#ef4444" fillOpacity="0.16" />
+            </g>
+            {/* Nimble emerald scout gliding through vent */}
+            <g className="intro-vent-glide">
+              <circle cx="34" cy="28" r="7" fill="#62c48c" />
+              <circle cx="37" cy="28" r="2.2" fill="#e7fff1" />
+            </g>
+            {/* Wind-up acoustic decoy waves */}
+            <g transform="translate(214 28)">
+              <circle cx="0" cy="0" r="11" fill="none" stroke="#62c48c" strokeWidth="1.4" className="intro-decoy-wave" />
+              <circle
+                cx="0"
+                cy="0"
+                r="11"
+                fill="none"
+                stroke="#62c48c"
+                strokeWidth="1.2"
+                className="intro-decoy-wave"
+                style={{ animationDelay: '900ms' }}
+              />
+              <circle cx="0" cy="0" r="5.5" fill="#172a22" stroke="#62c48c" strokeWidth="1.6" />
+              <circle cx="0" cy="0" r="2" fill="#a7f3d0" />
+            </g>
+          </g>
+        )}
+
+        {studentId === 'tech' && (
+          <g>
+            {/* Floor grate lane */}
+            <rect x="16" y="16" width="164" height="26" rx="4" fill="#101922" stroke="#2c4452" strokeWidth="1.2" />
+            {[36, 56, 76, 96, 116, 136, 156].map((gx) => (
+              <line key={gx} x1={gx} y1="16" x2={gx} y2="42" stroke="#223744" strokeWidth="1.5" />
+            ))}
+            {/* Rolling Mini-Rover */}
+            <g className="intro-rover-crawl">
+              <polygon points="48,29 82,19 82,39" fill="#6ec4db" fillOpacity="0.22" />
+              <rect x="26" y="21" width="22" height="16" rx="3" fill="#213946" stroke="#6ec4db" strokeWidth="1.5" />
+              <rect x="28" y="19" width="18" height="3" rx="1" fill="#89ddf2" />
+              <rect x="28" y="36" width="18" height="3" rx="1" fill="#89ddf2" />
+              <circle cx="44" cy="29" r="2.2" fill="#e0f7ff" />
+            </g>
+            {/* Telemetry transceiver antenna */}
+            <g transform="translate(216 32)">
+              <circle cx="0" cy="-6" r="10" fill="none" stroke="#6ec4db" strokeWidth="1.3" className="intro-telemetry-wave" />
+              <circle
+                cx="0"
+                cy="-6"
+                r="16"
+                fill="none"
+                stroke="#6ec4db"
+                strokeWidth="1.1"
+                className="intro-telemetry-wave"
+                style={{ animationDelay: '600ms' }}
+              />
+              <line x1="0" y1="10" x2="0" y2="-6" stroke="#89ddf2" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="0" cy="-6" r="3" fill="#89ddf2" />
+            </g>
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+};
+
 export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
   muted,
   onComplete,
@@ -118,6 +299,14 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
   const prevBeatRef = useRef(-1);
   const manualFloorRatioRef = useRef(0);
   const manualLockUntilRef = useRef(0);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+  const onSpotlightChangeRef = useRef(onSpotlightChange);
+  onSpotlightChangeRef.current = onSpotlightChange;
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const activeBeatIndexRef = useRef(activeBeatIndex);
+  activeBeatIndexRef.current = activeBeatIndex;
 
   const stopPlayback = useCallback((duckOff = true) => {
     sessionRef.current += 1;
@@ -172,24 +361,24 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
   useEffect(() => {
     const beat = beats[activeBeatIndex] ?? beats[0];
     const spotlightStudent: StudentId = beat.studentId === 'crew' ? 'history' : beat.studentId;
-    onSpotlightChange?.(spotlightStudent);
+    onSpotlightChangeRef.current?.(spotlightStudent);
 
     if (prevBeatRef.current !== activeBeatIndex) {
-      if (prevBeatRef.current !== -1 && beat.studentId !== 'crew' && !muted) {
+      if (prevBeatRef.current !== -1 && beat.studentId !== 'crew' && !mutedRef.current) {
         soundEngine.playSwitchStudent(beat.studentId);
       }
       prevBeatRef.current = activeBeatIndex;
     }
-  }, [activeBeatIndex, beats, muted, onSpotlightChange]);
+  }, [activeBeatIndex, beats]);
 
   const finishClipAndAdvance = useCallback(() => {
     stopPlayback(true);
     setClipProgress(1);
     setClipFinished(true);
     autoAdvanceTimerRef.current = window.setTimeout(() => {
-      onComplete();
+      onCompleteRef.current();
     }, 1100);
-  }, [onComplete, stopPlayback]);
+  }, [stopPlayback]);
 
   // Smooth timed + optional SpeechSynthesis fallback if studio TTS key isn't available
   const startFallbackClip = useCallback(
@@ -209,7 +398,7 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
       setActiveBeatIndex(startIndex);
       setClipProgress(startOffsetRatio);
 
-      if (!muted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      if (!mutedRef.current && typeof window !== 'undefined' && 'speechSynthesis' in window) {
         try {
           soundEngine.setVoiceDucking(true);
           const utter = new SpeechSynthesisUtterance(INTRO_VOICE_SCRIPT.plainScript);
@@ -254,13 +443,13 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
         }
       }, 180);
     },
-    [beats, finishClipAndAdvance, muted, stopPlayback]
+    [beats, finishClipAndAdvance, stopPlayback]
   );
 
   // Studio Gemini 3.8 Flash TTS audio cover synced cleanly to the 5 visual beats
   const startStudioIntro = useCallback(
     async (startIndex = 0) => {
-      if (muted) {
+      if (mutedRef.current) {
         startFallbackClip(startIndex);
         return;
       }
@@ -376,8 +565,35 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
         startFallbackClip(startIndex);
       }
     },
-    [beats, finishClipAndAdvance, muted, startFallbackClip, stopPlayback]
+    [beats, finishClipAndAdvance, startFallbackClip, stopPlayback]
   );
+
+  // Sync mute state on live intro audio without resetting beat position
+  const prevMutedRef = useRef(muted);
+  useEffect(() => {
+    if (prevMutedRef.current === muted) return;
+    prevMutedRef.current = muted;
+    if (muted) {
+      if (audioRef.current) {
+        audioRef.current.muted = true;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // ignore
+        }
+      }
+      soundEngine.setVoiceDucking(false);
+    } else {
+      if (audioRef.current) {
+        audioRef.current.muted = false;
+        soundEngine.setVoiceDucking(!audioRef.current.paused);
+      } else {
+        void startStudioIntro(activeBeatIndexRef.current);
+      }
+    }
+  }, [muted, startStudioIntro]);
 
   useEffect(() => {
     void startStudioIntro(0);
@@ -386,7 +602,7 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
     };
   }, [startStudioIntro, stopPlayback]);
 
-  // Allow Escape or S to skip intro immediately
+  // Allow Escape or S to skip intro immediately; 1-4 jumps directly to character 1-4
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Escape' || e.code === 'KeyS') {
@@ -401,6 +617,21 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
         e.preventDefault();
         const prevIdx = Math.max(0, activeBeatIndex - 1);
         void startStudioIntro(prevIdx);
+      } else if (e.code === 'Digit0' || e.code === 'Numpad0') {
+        e.preventDefault();
+        void startStudioIntro(0);
+      } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
+        e.preventDefault();
+        void startStudioIntro(1);
+      } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+        e.preventDefault();
+        void startStudioIntro(2);
+      } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
+        e.preventDefault();
+        void startStudioIntro(3);
+      } else if (e.code === 'Digit4' || e.code === 'Numpad4') {
+        e.preventDefault();
+        void startStudioIntro(4);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -611,6 +842,8 @@ export const CharacterIntroClip: React.FC<CharacterIntroClipProps> = ({
                 </p>
               </div>
             </div>
+
+            <CharacterStageAnimation studentId={activeBeat.studentId} accentColor={activeBeat.accentColor} />
 
             {/* Playback Controls + Direct Enter */}
             <div className="flex flex-wrap items-center gap-3 pt-2">

@@ -1230,6 +1230,18 @@ class SoundEngine {
     this.playTone(440, 0.18, 'triangle', 0.035, 440, 0.06, false, 1600);
   }
 
+  playDossierClose(): void {
+    this.hasUserGesture = true;
+    // Soft cardstock brush as folder leaf sweeps across
+    this.playNoiseBurst(0.14, 'bandpass', 920, 0.9, 0.06, 0.02);
+    // Warm muffled folder cover thump
+    this.playTone(138, 0.14, 'triangle', 0.075, 62, 0.21, false, 480);
+    this.playNoiseBurst(0.055, 'lowpass', 620, 1.2, 0.065, 0.22);
+    // Crisp brass clasp & ink-stamp settle
+    this.playTone(540, 0.06, 'sine', 0.038, 390, 0.3, false, 1600);
+    this.playNoiseBurst(0.03, 'highpass', 2400, 1.8, 0.025, 0.31);
+  }
+
   playCoverEnter(): void {
     this.hasUserGesture = true;
     const ctx = this.ensureContext();

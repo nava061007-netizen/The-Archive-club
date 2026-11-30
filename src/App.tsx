@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CharacterIntroClip } from './components/CharacterIntroClip';
 import { CoverScreen } from './components/CoverScreen';
+import { DossierTransitionOverlay } from './components/DossierTransitionOverlay';
 import { GameHud } from './components/GameHud';
 import { LibraryPrepModal } from './components/LibraryPrepModal';
 import { MissionBriefing } from './components/MissionBriefing';
@@ -102,6 +103,15 @@ export default function App() {
   const [muted, setMuted] = useState<boolean>(false);
   const [selectedLegacy, setSelectedLegacy] = useState<LegacyOptionId>('museum');
   const [endSummary, setEndSummary] = useState<EndRunSummary | null>(null);
+  const [deployingTransition, setDeployingTransition] = useState<{
+    stageId: number;
+    title: string;
+    subtitle: string;
+    location: string;
+    artifactName: string;
+  } | null>(null);
+  const deployingTransitionRef = useRef(false);
+  const deployTimersRef = useRef<number[]>([]);
 
   const worldRef = useRef<SimWorld>(createWorld(1, initialSave.current.ownedUpgrades));
   const [hud, setHud] = useState<HudSnapshot>(() => buildHudSnapshot(worldRef.current));
@@ -170,6 +180,8 @@ export default function App() {
     return () => {
       soundEngine.setAmbience(false, 0);
       soundEngine.setMusicMode('off', 0);
+      deployTimersRef.current.forEach((id) => window.clearTimeout(id));
+      deployTimersRef.current = [];
     };
   }, []);
 
@@ -214,6 +226,47 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const triggerBriefingDeploy = useCallback(
+    (stageId: number) => {
+      if (deployingTransitionRef.current) return;
+      const stage = STAGES.find((s) => s.id === stageId) ?? STAGES[0];
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion) {
+        soundEngine.playUiClick();
+        startStage(stageId);
+        return;
+      }
+
+      deployingTransitionRef.current = true;
+      if (!muted) {
+        soundEngine.playDossierClose();
+      }
+      setDeployingTransition({
+        stageId: stage.id,
+        title: stage.title,
+        subtitle: stage.subtitle,
+        location: stage.location,
+        artifactName: stage.artifactName,
+      });
+
+      const swapTimer = window.setTimeout(() => {
+        startStage(stageId);
+      }, 290);
+
+      const finishTimer = window.setTimeout(() => {
+        deployingTransitionRef.current = false;
+        setDeployingTransition(null);
+        canvasRef.current?.focus();
+      }, 730);
+
+      deployTimersRef.current.push(swapTimer, finishTimer);
+    },
+    [muted, startStage]
+  );
 
   const handleToggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -332,6 +385,7 @@ export default function App() {
           return;
         }
         if (code === 'Escape' && (briefingOpen || prepOpen)) {
+          if (deployingTransitionRef.current) return;
           e.preventDefault();
           if (prepOpen) {
             setPrepOpen(false);
@@ -343,7 +397,7 @@ export default function App() {
         if ((code === 'Enter' || code === 'Space') && !prepOpen) {
           e.preventDefault();
           if (briefingOpen) {
-            startStage(selectedStageId);
+            triggerBriefingDeploy(selectedStageId);
           } else {
             setBriefingOpen(true);
           }
@@ -436,7 +490,7 @@ export default function App() {
     handleToggleMute,
     prepOpen,
     selectedStageId,
-    startStage,
+    triggerBriefingDeploy,
   ]);
 
   // Isolated 60fps simulation & Canvas2D loop
@@ -621,8 +675,8 @@ export default function App() {
         <CharacterIntroClip
           muted={muted}
           onSpotlightChange={setIntroSpotlightStudent}
-          onComplete={() => setEntryPhase('hub')}
-          onSkip={() => setEntryPhase('hub')}
+          onComplete={handleSkipCoverToHub}
+          onSkip={handleSkipCoverToHub}
           onToggleMute={handleToggleMute}
         />
       )}
@@ -662,11 +716,9 @@ export default function App() {
           stageId={selectedStageId}
           clubFunds={clubFunds}
           muted={muted}
+          closing={deployingTransition !== null}
           completedMissions={completedMissions}
-          onStartMission={() => {
-            soundEngine.playUiClick();
-            startStage(selectedStageId);
-          }}
+          onStartMission={() => triggerBriefingDeploy(selectedStageId)}
           onOpenPrep={() => {
             soundEngine.playUiClick();
             setPrepOpen(true);
@@ -676,6 +728,17 @@ export default function App() {
             setBriefingOpen(false);
           }}
           onToggleMute={handleToggleMute}
+        />
+      )}
+
+      {/* Manila Paper Dossier-Closing Screen Transition */}
+      {deployingTransition && (
+        <DossierTransitionOverlay
+          stageId={deployingTransition.stageId}
+          title={deployingTransition.title}
+          subtitle={deployingTransition.subtitle}
+          location={deployingTransition.location}
+          artifactName={deployingTransition.artifactName}
         />
       )}
 

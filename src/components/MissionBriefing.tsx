@@ -10,6 +10,7 @@ interface MissionBriefingProps {
   stageId: number;
   clubFunds: number;
   muted: boolean;
+  closing?: boolean;
   completedMissions?: CompletedMissionRecord[];
   onStartMission: () => void;
   onOpenPrep: () => void;
@@ -58,6 +59,7 @@ export const MissionBriefing: React.FC<MissionBriefingProps> = ({
   stageId,
   clubFunds,
   muted,
+  closing = false,
   completedMissions = [],
   onStartMission,
   onOpenPrep,
@@ -353,12 +355,12 @@ export const MissionBriefing: React.FC<MissionBriefingProps> = ({
     [beats, muted, stage.id, stopVoiceNarration, syncBeatFromRatio]
   );
 
-  // Auto-begin studio dubbed voice when opened unmuted, and clean up on unmount/mute
+  // Auto-begin studio dubbed voice when opened unmuted, and clean up on unmount/mute/closing
   useEffect(() => {
     setActiveBeatIndex(0);
     setImgFailed(false);
     setVoiceError(null);
-    if (!muted) {
+    if (!muted && !closing) {
       void playStudioVoice(0, false);
     } else {
       stopVoiceNarration(false);
@@ -366,7 +368,7 @@ export const MissionBriefing: React.FC<MissionBriefingProps> = ({
     return () => {
       stopVoiceNarration(false);
     };
-  }, [stageId, muted, playStudioVoice, stopVoiceNarration]);
+  }, [stageId, muted, closing, playStudioVoice, stopVoiceNarration]);
 
   const activeBeat = beats[activeBeatIndex] ?? beats[0];
 
@@ -410,12 +412,18 @@ export const MissionBriefing: React.FC<MissionBriefingProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-[#090d11]/96 p-3 sm:p-6"
+      className={`fixed inset-0 z-30 flex items-center justify-center bg-[#090d11]/96 p-3 sm:p-6 transition-opacity duration-300 ${
+        closing ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label={`Mission Briefing: ${stage.title}`}
     >
-      <div className="modal-enter relative w-full max-w-3xl max-h-[92vh] rounded-xl bg-[#121922] border border-[#344150] text-[#ebe5d8] overflow-hidden flex flex-col shadow-2xl">
+      <div
+        className={`${
+          closing ? 'dossier-sheet-tuck' : 'modal-enter'
+        } relative w-full max-w-3xl max-h-[92vh] rounded-xl bg-[#121922] border border-[#344150] text-[#ebe5d8] overflow-hidden flex flex-col shadow-2xl`}
+      >
         <div className="relative z-10 overflow-y-auto overflow-x-hidden flex-1 dossier-scroll">
           {/* Prominent Classified Location Reconnaissance Photo */}
           <div className="relative w-full min-h-[188px] sm:min-h-[208px] bg-[#0d131a] overflow-hidden border-b border-[#25313d] flex flex-col justify-between gap-6 sm:gap-8 p-4 sm:px-6 sm:py-4">
@@ -759,15 +767,17 @@ export const MissionBriefing: React.FC<MissionBriefingProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              disabled={closing}
               onClick={onBack}
-              className="px-4 py-2.5 rounded-lg bg-[#19222c] hover:bg-[#222e3b] text-xs font-medium text-[#cbd5e1] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2.5 rounded-lg bg-[#19222c] hover:bg-[#222e3b] text-xs font-medium text-[#cbd5e1] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               Back
             </button>
             <button
               type="button"
+              disabled={closing}
               onClick={onOpenPrep}
-              className="px-4 py-2.5 rounded-lg bg-[#19222c] hover:bg-[#222e3b] border border-[#2f3c4b] text-xs font-medium text-[#ebe5d8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2.5 rounded-lg bg-[#19222c] hover:bg-[#222e3b] border border-[#2f3c4b] text-xs font-medium text-[#ebe5d8] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               Library & Gear Prep
             </button>
@@ -776,8 +786,9 @@ export const MissionBriefing: React.FC<MissionBriefingProps> = ({
           <button
             type="button"
             data-start="true"
+            disabled={closing}
             onClick={onStartMission}
-            className="px-6 py-2.5 rounded-lg bg-[#d4a259] hover:bg-[#e1b36b] text-[#0e1318] font-bold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#f5c469]"
+            className="px-6 py-2.5 rounded-lg bg-[#d4a259] hover:bg-[#e1b36b] text-[#0e1318] font-bold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#f5c469] disabled:opacity-70"
           >
             Deploy After Curfew
           </button>

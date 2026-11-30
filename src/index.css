@@ -361,6 +361,222 @@
   will-change: transform, opacity;
 }
 
+@keyframes intro-astrolabe-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes intro-blueprint-scan {
+  0%,
+  100% {
+    transform: translate3d(-18px, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(132px, 0, 0);
+    opacity: 0.95;
+  }
+}
+
+@keyframes intro-sonar-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-wrench-pivot {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes intro-vent-glide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(104px, 0, 0);
+  }
+}
+
+@keyframes intro-decoy-wave {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-rover-crawl {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(96px, 0, 0);
+  }
+}
+
+@keyframes intro-telemetry-wave {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.9;
+  }
+}
+
+.intro-astrolabe-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-astrolabe-spin 16s linear infinite;
+  will-change: transform;
+}
+
+.intro-blueprint-scan {
+  animation: intro-blueprint-scan 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.intro-sonar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-sonar-ring 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.intro-wrench-pivot {
+  transform-box: fill-box;
+  transform-origin: 35% 65%;
+  animation: intro-wrench-pivot 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.intro-vent-glide {
+  animation: intro-vent-glide 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.intro-decoy-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-decoy-wave 2s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.intro-rover-crawl {
+  animation: intro-rover-crawl 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.intro-telemetry-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-telemetry-wave 1.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes dossier-sheet-tuck {
+  0% {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg) scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-12deg) scale(0.93) translate3d(-24px, 6px, 0);
+  }
+}
+
+@keyframes dossier-folder-sweep {
+  0% {
+    opacity: 0.92;
+    transform: perspective(1400px) translate3d(102%, 0, 0) rotateY(-14deg);
+  }
+  38% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0%, 0, 0) rotateY(0deg);
+  }
+  58% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0%, 0, 0) rotateY(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(-106%, -1.5%, 0) rotate(-1.5deg) scale(0.98);
+  }
+}
+
+@keyframes dossier-stamp-press {
+  0%,
+  26% {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.38);
+  }
+  42% {
+    opacity: 0.95;
+    transform: rotate(-7deg) scale(0.96);
+  }
+  50%,
+  100% {
+    opacity: 0.92;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+
+@keyframes dossier-clasp-turn {
+  0%,
+  28% {
+    transform: rotate(0deg);
+  }
+  46%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+.dossier-sheet-tuck {
+  transform-origin: left center;
+  animation: dossier-sheet-tuck 260ms cubic-bezier(0.32, 0, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.dossier-folder-sweep {
+  animation: dossier-folder-sweep 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.dossier-stamp-press {
+  animation: dossier-stamp-press 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.dossier-clasp-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dossier-clasp-turn 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
